@@ -1,0 +1,15 @@
+; XenCRC Test SFV File
+; This file contains various comment styles
+; and different file types
+;
+; Video files
+movie_sample.mkv ABCD1234
+video_clip.avi EF567890
+;
+; Documents
+readme.txt 12345678
+manual.pdf FEDCBA98
+;
+; Archives
+backup.zip 11223344
+data.rar 55667788

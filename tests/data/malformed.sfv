@@ -1,0 +1,8 @@
+; Malformed SFV file for error testing
+; This file contains various parsing errors
+movie1.mkv ABCD1234
+invalid_line_without_crc.txt
+movie2.avi INVALID_CRC
+; Another comment
+movie3.mp4 12345678
+movie4.wmv TOOLONGCRC123456789

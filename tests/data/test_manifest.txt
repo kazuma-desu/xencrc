@@ -1,0 +1,14 @@
+# XenCRC Test File Manifest
+# Generated test files with known CRC32 values
+# Format: filename CRC32 description
+
+empty.txt            00000000 # Empty file
+hello.txt            0D4A1185 # Standard greeting
+numbers.txt          261DAEE5 # Numeric sequence
+alphabet.txt         4C2750BD # Lowercase alphabet
+pangram.txt          414FA339 # English pangram
+unicode.txt          FAF2C27E # Unicode content
+repeated.txt         9A38DA03 # Repeated character
+newlines.txt         3C4A43FE # Multi-line content
+binary.bin           29058C73 # Binary data
+large_text.txt       97673480 # Large text file

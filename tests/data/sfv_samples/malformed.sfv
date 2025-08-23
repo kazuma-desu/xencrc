@@ -1,0 +1,8 @@
+; Malformed SFV for error testing
+valid_line.txt ABCD1234
+invalid_line_no_crc.txt
+another_valid.txt EF567890
+invalid_crc.txt TOOLONG123456789
+missing_extension ABCD1234
+; Comment in middle
+final_valid.txt 12345678
