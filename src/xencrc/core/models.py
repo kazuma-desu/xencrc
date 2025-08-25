@@ -10,7 +10,7 @@ from typing import Optional
 class VerificationStatus(Enum):
     """Status of a file verification operation."""
 
-    PASS = "pass"
+    PASS = "pass"  # noqa: S105 - enum label, not a password  # NOSONAR
     FAIL = "fail"
     ERROR = "error"
     MISSING = "missing"

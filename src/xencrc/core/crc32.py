@@ -40,10 +40,10 @@ class CRC32Calculator:
         try:
             with open(filepath, "rb") as file:
                 return self.calculate_stream_crc32(file)
-        except PermissionError:
-            raise PermissionError(f"Permission denied reading file: {filepath}")
+        except PermissionError as e:
+            raise PermissionError(f"Permission denied reading file: {filepath}") from e
         except OSError as e:
-            raise OSError(f"Error reading file {filepath}: {e}")
+            raise OSError(f"Error reading file {filepath}: {e}") from e
 
     def calculate_stream_crc32(self, stream: BinaryIO) -> str:
         """Calculate CRC32 for a binary stream.

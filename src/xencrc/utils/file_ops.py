@@ -184,15 +184,17 @@ class FileOperations:
                 if item.is_symlink() and not self.follow_symlinks:
                     continue
 
-                if item.is_file():
-                    if not self._is_excluded(item, exclude_patterns, base_dir):
-                        yield item.resolve()
-                elif item.is_dir():
-                    # Check if directory itself should be excluded
-                    if not self._is_excluded(item, exclude_patterns, base_dir):
-                        yield from self._get_files_recursive(
-                            item, exclude_patterns, base_dir
-                        )
+                if item.is_file() and not self._is_excluded(
+                    item, exclude_patterns, base_dir
+                ):
+                    yield item.resolve()
+                elif item.is_dir() and not self._is_excluded(
+                    item, exclude_patterns, base_dir
+                ):
+                    # Directory is not excluded; recurse into it
+                    yield from self._get_files_recursive(
+                        item, exclude_patterns, base_dir
+                    )
 
         except OSError as e:
             raise FileAccessError(f"Cannot access directory '{directory}': {e}") from e
@@ -217,9 +219,10 @@ class FileOperations:
                 if item.is_symlink() and not self.follow_symlinks:
                     continue
 
-                if item.is_file():
-                    if not self._is_excluded(item, exclude_patterns, directory):
-                        yield item.resolve()
+                if item.is_file() and not self._is_excluded(
+                    item, exclude_patterns, directory
+                ):
+                    yield item.resolve()
 
         except OSError as e:
             raise FileAccessError(f"Cannot access directory '{directory}': {e}") from e

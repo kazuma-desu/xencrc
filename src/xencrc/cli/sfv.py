@@ -98,7 +98,11 @@ def _ensure_success(success: bool, error, console: RichConsole, ctx) -> None:
 
 
 def _log_creation_options(
-    console: RichConsole, output_path: Path, file_count: int, relative: bool, comment: Optional[str]
+    console: RichConsole,
+    output_path: Path,
+    file_count: int,
+    relative: bool,
+    comment: Optional[str],
 ) -> None:
     console.print_info(f"Creating SFV file: {output_path}")
     console.print_info(f"Processing {file_count} files...")
@@ -123,17 +127,23 @@ def _collect_valid_files(
     return valid_files
 
 
-def _print_validation_failures(console: RichConsole, error_collector: ErrorCollector) -> None:
+def _print_validation_failures(
+    console: RichConsole, error_collector: ErrorCollector
+) -> None:
     if error_collector.has_errors():
         console.print_info("All files failed validation:")
         for error_info in error_collector.errors:
             console.print_error(f"  {error_info['filepath']}: {error_info['error']}")
 
 
-def _print_skipped_warnings(console: RichConsole, error_collector: ErrorCollector) -> None:
+def _print_skipped_warnings(
+    console: RichConsole, error_collector: ErrorCollector
+) -> None:
     if not error_collector.has_errors():
         return
-    console.print_warning(f"Skipping {error_collector.get_error_count()} invalid files:")
+    console.print_warning(
+        f"Skipping {error_collector.get_error_count()} invalid files:"
+    )
     for error_info in error_collector.errors:
         console.print_warning(f"  {error_info['filepath']}: {error_info['error']}")
 
@@ -190,7 +200,9 @@ def _run_create(ctx, files, output, relative, comment) -> None:
     """Implementation for the create command (split out to reduce complexity)."""
     # Get global options from context
     recursive = (
-        ctx.parent.obj.get("recursive", False) if ctx.parent and ctx.parent.obj else False
+        ctx.parent.obj.get("recursive", False)
+        if ctx.parent and ctx.parent.obj
+        else False
     )
     exclude_patterns = (
         ctx.parent.obj.get("exclude", []) if ctx.parent and ctx.parent.obj else []

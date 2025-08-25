@@ -106,6 +106,7 @@ def setup_logging():
 
 # --- Configuration helpers -------------------------------------------------
 
+
 def _to_bool(value: str) -> bool:
     """Convert common truthy/falsey strings to boolean.
 
@@ -155,7 +156,7 @@ def _load_from_environment(config: Dict[str, Any]) -> None:
         except (ValueError, TypeError) as e:
             raise ConfigurationError(
                 f"Invalid value for {env_var}: {env_value}", str(e)
-            )
+            ) from e
 
 
 def _apply_config_file(path: Path, config: Dict[str, Any]) -> None:
@@ -186,9 +187,9 @@ def _apply_config_file(path: Path, config: Dict[str, Any]) -> None:
                     raise ConfigurationError(
                         f"Invalid value in {path}:{line_num} for {key}: {value}",
                         str(e),
-                    )
+                    ) from e
     except OSError as e:
-        raise ConfigurationError(f"Cannot read config file {path}", str(e))
+        raise ConfigurationError(f"Cannot read config file {path}", str(e)) from e
 
 
 def _validate_configuration(config: Dict[str, Any]) -> None:

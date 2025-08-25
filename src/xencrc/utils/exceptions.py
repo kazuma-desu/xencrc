@@ -22,7 +22,7 @@ class XenCRCError(Exception):
     to catch all XenCRC-specific exceptions with a single except clause.
     """
 
-    def __init__(self, message: str, details: str = None):
+    def __init__(self, message: str, details: Optional[str] = None):
         """
         Initialize the base exception.
 
@@ -85,7 +85,7 @@ class FileAccessError(XenCRCError):
     - File system errors prevent access
     """
 
-    def __init__(self, filepath: str, reason: str = None):
+    def __init__(self, filepath: str, reason: Optional[str] = None):
         message = f"Cannot access file: '{filepath}'"
         super().__init__(message, reason)
         self.filepath = filepath
@@ -101,7 +101,7 @@ class PatternNotFoundError(XenCRCError):
     CRC32 patterns.
     """
 
-    def __init__(self, filename: str, patterns_tried: list = None):
+    def __init__(self, filename: str, patterns_tried: Optional[list[str]] = None):
         message = f"No CRC32 pattern found in filename: '{filename}'"
         details = None
         if patterns_tried:
@@ -121,7 +121,12 @@ class SFVParseError(XenCRCError):
     - SFV file cannot be read or decoded
     """
 
-    def __init__(self, sfv_path: str, line_number: int = None, reason: str = None):
+    def __init__(
+        self,
+        sfv_path: str,
+        line_number: Optional[int] = None,
+        reason: Optional[str] = None,
+    ):
         if line_number:
             message = f"SFV parse error in '{sfv_path}' at line {line_number}"
         else:
@@ -140,7 +145,7 @@ class InvalidPatternError(XenCRCError):
     for CRC32 matching is malformed or cannot be compiled.
     """
 
-    def __init__(self, pattern: str, regex_error: str = None):
+    def __init__(self, pattern: str, regex_error: Optional[str] = None):
         message = f"Invalid regex pattern: '{pattern}'"
         super().__init__(message, regex_error)
         self.pattern = pattern
@@ -173,7 +178,7 @@ class ConfigurationError(XenCRCError):
     - Required configuration is missing
     """
 
-    def __init__(self, config_item: str, reason: str = None):
+    def __init__(self, config_item: str, reason: Optional[str] = None):
         message = f"Configuration error: {config_item}"
         super().__init__(message, reason)
         self.config_item = config_item

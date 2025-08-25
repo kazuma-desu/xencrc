@@ -80,8 +80,8 @@ class FilenameManager:
         # Calculate CRC32 for the file with comprehensive error handling
         try:
             calculated_crc = self.calculator.calculate_file_crc32(filepath)
-        except (PermissionError, OSError) as e:
-            raise handle_file_error(str(filepath), e)
+        except OSError as e:
+            raise handle_file_error(str(filepath), e) from e
 
         # Format the CRC32 according to template
         formatted_crc = self.calculator.format_crc32_string(
@@ -216,7 +216,7 @@ class FilenameManager:
 
         return operations
 
-    def execute_operation(self, operation: FileOperation) -> bool:
+    def execute_operation(self, operation: FileOperation) -> bool:  # NOSONAR
         """
         Execute a file operation (perform the actual rename).
 
@@ -224,12 +224,14 @@ class FilenameManager:
             operation: FileOperation to execute
 
         Returns:
-            True if successful, False otherwise
+            True if successful or skipped (dry-run or no change).
 
         Raises:
             FileAccessError: If the file operation fails
         """
         if operation.dry_run or not operation.filename_changed:
+            # Nothing to do (either dry-run or the filename doesn't change)
+            # Historical behavior: return True to indicate no error occurred.
             return True
 
         try:
@@ -243,8 +245,8 @@ class FilenameManager:
             operation.original_path.rename(operation.new_path)
             return True
 
-        except (OSError, PermissionError) as e:
-            raise handle_file_error(str(operation.original_path), e)
+        except OSError as e:
+            raise handle_file_error(str(operation.original_path), e) from e
 
     def execute_operations(self, operations: List[FileOperation]) -> List[bool]:
         """

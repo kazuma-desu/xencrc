@@ -7,6 +7,7 @@ formats and allows custom pattern matching.
 """
 
 import re
+from typing import ClassVar
 from typing import List
 from typing import Match
 from typing import Optional
@@ -30,15 +31,15 @@ class PatternManager:
 
     # Safe patterns - unambiguous CRC32 formats with clear, uncommon delimiters
     # These are very unlikely to appear naturally in filenames with 8 hex characters
-    SAFE_CRC32_PATTERNS = [
+    SAFE_CRC32_PATTERNS: ClassVar[list[str]] = [
         r"\[([A-Fa-f0-9]{8})\]",  # [ABCD1234] - bracket format
         r"\(([A-Fa-f0-9]{8})\)",  # (ABCD1234) - parentheses format
-        r"\{([A-Fa-f0-9]{8})\}",  # {ABCD1234} - brace format
+        r"\{([A-Fa-f0-9]{8})\}",  # {ABCD1234] - brace format
     ]
 
     # Unsafe patterns - potentially ambiguous formats that might match unintended content
     # These require explicit enabling via allow_unsafe_patterns flag
-    UNSAFE_CRC32_PATTERNS = [
+    UNSAFE_CRC32_PATTERNS: ClassVar[list[str]] = [
         r"_([A-Fa-f0-9]{8})_",  # _ABCD1234_ - underscore format (both sides)
         r"\.([A-Fa-f0-9]{8})\.",  # .ABCD1234. - dot format (both sides)
         r"-([A-Fa-f0-9]{8})-",  # -ABCD1234- - dash format (both sides)
@@ -104,7 +105,7 @@ class PatternManager:
                         return match
                 return None
             except re.error as e:
-                raise InvalidPatternError(custom_pattern, str(e))
+                raise InvalidPatternError(custom_pattern, str(e)) from e
 
         # Try predefined patterns in order of specificity
         for pattern in self._compiled_patterns:
@@ -143,7 +144,7 @@ class PatternManager:
                             matches.append(match)
                 return matches
             except re.error as e:
-                raise InvalidPatternError(custom_pattern, str(e))
+                raise InvalidPatternError(custom_pattern, str(e)) from e
 
         # Try all enabled patterns
         for pattern in self._compiled_patterns:
@@ -206,7 +207,7 @@ class PatternManager:
                     raise PatternNotFoundError(filename, [custom_pattern])
                 return self._clean_filename(new_filename)
             except re.error as e:
-                raise InvalidPatternError(custom_pattern, str(e))
+                raise InvalidPatternError(custom_pattern, str(e)) from e
 
         # Use enabled patterns
         patterns_tried = []

@@ -1,6 +1,7 @@
 """SFV (Simple File Verification) file management for XenCRC."""
 
 import re
+from contextlib import suppress
 from datetime import datetime
 from pathlib import Path
 from typing import Dict
@@ -71,7 +72,9 @@ class SFVManager:
         line = line.strip()
         return not line or line.startswith(";")
 
-    def _extract_entry(self, line: str, line_number: int, sfv_path: Path) -> tuple[str, str]:
+    def _extract_entry(
+        self, line: str, line_number: int, sfv_path: Path
+    ) -> tuple[str, str]:
         """Extract a (filename, crc32) pair from a single SFV line or raise SFVParseError."""
         # SFV format allows spaces in filenames; CRC32 is the last 8 hex chars
         match = re.match(r"^(.+)\s+([A-Fa-f0-9]{8})$", line)
@@ -87,8 +90,12 @@ class SFVManager:
             if len(parts) == 2:
                 potential_crc = parts[1]
                 if (
-                    len(potential_crc) == 8 and not re.match(r"^[A-Fa-f0-9]{8}$", potential_crc)
-                ) or (len(potential_crc) != 8 and re.match(r"^[A-Fa-f0-9]+$", potential_crc)):
+                    len(potential_crc) == 8
+                    and not re.match(r"^[A-Fa-f0-9]{8}$", potential_crc)
+                ) or (
+                    len(potential_crc) != 8
+                    and re.match(r"^[A-Fa-f0-9]+$", potential_crc)
+                ):
                     raise SFVParseError(
                         f"Invalid CRC32 format at line {line_number} in {sfv_path}: {line}"
                     )
@@ -147,9 +154,11 @@ class SFVManager:
                         # Write SFV entry: filename CRC32
                         sfv_file.write(f"{sfv_path} {crc32}\n")
                     except OSError as e:
-                        raise FileAccessError(f"Error reading file {file_path}: {e}")
+                        raise FileAccessError(
+                            f"Error reading file {file_path}: {e}"
+                        ) from e
         except OSError as e:
-            raise FileAccessError(f"Error writing SFV file {output_path}: {e}")
+            raise FileAccessError(f"Error writing SFV file {output_path}: {e}") from e
 
     def parse_sfv_file(self, sfv_path: Path) -> Dict[str, str]:
         """Parse SFV file and return filename->CRC32 mapping.
@@ -175,7 +184,7 @@ class SFVManager:
             with open(sfv_path, encoding="utf-8", errors="replace") as sfv_file:
                 return self._parse_sfv_content(sfv_file.read(), sfv_path)
         except OSError as e:
-            raise FileAccessError(f"Error reading SFV file {sfv_path}: {e}")
+            raise FileAccessError(f"Error reading SFV file {sfv_path}: {e}") from e
 
     def _parse_sfv_content(self, content: str, sfv_path: Path) -> Dict[str, str]:
         """Parse SFV file content and extract filename->CRC32 mappings.
@@ -234,11 +243,8 @@ class SFVManager:
                 file_path = sfv_dir / file_path
 
             # Normalize path
-            try:
+            with suppress(OSError, RuntimeError):
                 file_path = file_path.resolve()
-            except (OSError, RuntimeError):
-                # Path resolution failed, use as-is
-                pass
 
             # Check if file exists
             if not file_path.exists():
