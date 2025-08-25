@@ -150,8 +150,8 @@ max_parallel_files=1
         ), pytest.raises(ConfigurationError) as exc_info:
             load_configuration()
 
-            assert "Invalid value in" in str(exc_info.value)
-            assert "chunk_size" in str(exc_info.value)
+        assert "Invalid value in" in str(exc_info.value)
+        assert "chunk_size" in str(exc_info.value)
 
     def test_configuration_validation(self):
         """Test configuration validation rules."""
@@ -242,7 +242,7 @@ class TestCleanupOperations:
         def handler1():
             nonlocal handler1_called
             handler1_called = True
-            raise Exception("Handler 1 failed")
+            raise RuntimeError("Handler 1 failed")
 
         def handler2():
             nonlocal handler2_called

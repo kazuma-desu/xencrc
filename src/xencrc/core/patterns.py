@@ -194,24 +194,50 @@ class PatternManager:
         original_filename = filename
 
         if custom_pattern:
-            try:
-                pattern = re.compile(custom_pattern)
-                if remove_all:
-                    # Remove all occurrences
-                    new_filename = pattern.sub("", filename)
-                else:
-                    # Remove only the first occurrence
-                    new_filename = pattern.sub("", filename, count=1)
+            return self._remove_with_custom_pattern(
+                filename, custom_pattern=custom_pattern, remove_all=remove_all
+            )
 
-                if new_filename == filename:
-                    raise PatternNotFoundError(filename, [custom_pattern])
-                return self._clean_filename(new_filename)
-            except re.error as e:
-                raise InvalidPatternError(custom_pattern, str(e)) from e
+        # Use enabled (pre-compiled) patterns
+        filename, patterns_tried = self._remove_with_enabled_patterns(
+            filename, remove_all=remove_all
+        )
 
-        # Use enabled patterns
-        patterns_tried = []
+        if filename == original_filename:
+            raise PatternNotFoundError(original_filename, patterns_tried)
 
+        return self._clean_filename(filename)
+
+    def _remove_with_custom_pattern(
+        self, filename: str, *, custom_pattern: str, remove_all: bool
+    ) -> str:
+        """Remove pattern(s) using a user-provided regex pattern.
+
+        Raises InvalidPatternError on invalid regex. Raises PatternNotFoundError
+        if the pattern does not match the filename.
+        """
+        try:
+            pattern = re.compile(custom_pattern)
+        except re.error as e:
+            raise InvalidPatternError(custom_pattern, str(e)) from e
+
+        if remove_all:
+            new_filename = pattern.sub("", filename)
+        else:
+            new_filename = pattern.sub("", filename, count=1)
+
+        if new_filename == filename:
+            raise PatternNotFoundError(filename, [custom_pattern])
+        return self._clean_filename(new_filename)
+
+    def _remove_with_enabled_patterns(
+        self, filename: str, *, remove_all: bool
+    ) -> tuple[str, list[str]]:
+        """Remove pattern(s) using the enabled compiled patterns.
+
+        Returns the possibly modified filename and the list of patterns tried.
+        """
+        patterns_tried: list[str] = []
         if remove_all:
             # Remove all CRC32 patterns by repeatedly checking until no more matches
             patterns_tried = self._all_patterns.copy()
@@ -232,11 +258,7 @@ class PatternManager:
                 if pattern.search(filename):
                     filename = pattern.sub("", filename, count=1)
                     break
-
-        if filename == original_filename:
-            raise PatternNotFoundError(original_filename, patterns_tried)
-
-        return self._clean_filename(filename)
+        return filename, patterns_tried
 
     def validate_crc32_format(self, crc32: str) -> bool:
         """

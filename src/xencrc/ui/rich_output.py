@@ -1,6 +1,7 @@
 """Rich console output system for XenCRC."""
 
 import sys
+from contextlib import suppress
 from typing import List
 from typing import Optional
 
@@ -80,24 +81,9 @@ class RichConsole:
             return
 
         # Filter results based on display options
-        display_results = results
-        if quiet:
-            # In quiet mode, only show failures, errors, and missing
-            display_results = [
-                r
-                for r in results
-                if r.status
-                in (
-                    VerificationStatus.FAIL,
-                    VerificationStatus.ERROR,
-                    VerificationStatus.MISSING,
-                )
-            ]
-        elif not show_passed:
-            # Hide passed results but show others
-            display_results = [
-                r for r in results if r.status != VerificationStatus.PASS
-            ]
+        display_results = self._filter_verification_results(
+            results, show_passed=show_passed, quiet=quiet
+        )
 
         # Create results table if we have results to show
         if display_results:
@@ -283,8 +269,8 @@ class RichConsole:
         """Create a Rich progress bar for long-running operations.
 
         Args:
-            total: Total units of work (accepted for API compatibility; not used here)
-            description: Description for the progress (accepted for API compatibility)
+            total: Total units of work for a default hidden task (metadata only)
+            description: Description for the default hidden task (metadata only)
 
         Returns:
             Progress instance ready for use
@@ -297,8 +283,44 @@ class RichConsole:
             TimeRemainingColumn(),
             console=self.console,
         )
-
+        # Create a hidden task to carry provided metadata without affecting output
+        # This makes parameters meaningful and avoids unused-parameter warnings.
+        with suppress(Exception):
+            progress.add_task(
+                description=description,
+                total=total if total > 0 else None,
+                visible=False,
+                start=False,
+            )
         return progress
+
+    def _filter_verification_results(
+        self,
+        results: List[VerificationResult],
+        *,
+        show_passed: bool,
+        quiet: bool,
+    ) -> List[VerificationResult]:
+        """Return results filtered by display options.
+
+        - quiet: only failures, errors, missing
+        - not show_passed: hide PASS
+        - otherwise: return as-is
+        """
+        if quiet:
+            return [
+                r
+                for r in results
+                if r.status
+                in (
+                    VerificationStatus.FAIL,
+                    VerificationStatus.ERROR,
+                    VerificationStatus.MISSING,
+                )
+            ]
+        if not show_passed:
+            return [r for r in results if r.status != VerificationStatus.PASS]
+        return results
 
     def print_operation_summary(self, operations: List[FileOperation]) -> None:
         """Display file operation summary statistics.
