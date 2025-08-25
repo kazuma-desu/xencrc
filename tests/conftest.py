@@ -1,13 +1,14 @@
 """Pytest configuration and shared fixtures."""
 
-import pytest
-from pathlib import Path
-import tempfile
-import shutil
 import os
-from typing import Generator, Dict
+import shutil
+import tempfile
 import time
+from pathlib import Path
+from typing import Dict
+from typing import Generator
 
+import pytest
 
 # Known CRC32 test vectors for validation
 KNOWN_CRC32_VALUES = {
@@ -83,7 +84,7 @@ def files_with_crc32(temp_dir: Path) -> Dict[str, Path]:
         ("video-12345678-.avi", "12345678"),
     ]
 
-    for filename, expected_crc in formats:
+    for filename, _expected_crc in formats:
         file_path = temp_dir / filename
         file_path.write_text(f"Test content for {filename}")
         files[filename] = file_path
@@ -116,15 +117,14 @@ def sample_sfv_file(temp_dir: Path, sample_sfv_content: str) -> Path:
 def large_test_file(temp_dir: Path) -> Path:
     """Create a large test file for performance testing."""
     large_file = temp_dir / "large_test.bin"
-    
-    # Create a 10MB file with repeating pattern
-    chunk_size = 1024 * 1024  # 1MB chunks
+
+    # Create a ~10MB file with repeating pattern
     pattern = b"XenCRC" * 170  # ~1KB pattern
-    
+
     with large_file.open("wb") as f:
         for _ in range(10):  # 10 chunks = ~10MB
             f.write(pattern * 1000)
-    
+
     return large_file
 
 
@@ -132,18 +132,18 @@ def large_test_file(temp_dir: Path) -> Path:
 def nested_directory_structure(temp_dir: Path) -> Dict[str, Path]:
     """Create a nested directory structure for recursive testing."""
     structure = {}
-    
+
     # Create nested directories
     dirs = [
         "level1",
         "level1/level2a",
-        "level1/level2b", 
+        "level1/level2b",
         "level1/level2a/level3",
     ]
-    
+
     for dir_path in dirs:
         (temp_dir / dir_path).mkdir(parents=True, exist_ok=True)
-    
+
     # Create files in various directories
     files = [
         ("root_file.txt", "Root level file"),
@@ -153,44 +153,46 @@ def nested_directory_structure(temp_dir: Path) -> Dict[str, Path]:
         ("level1/level2b/deep_file.wmv", "Deep file B"),
         ("level1/level2a/level3/deepest.flv", "Deepest file"),
     ]
-    
+
     for file_path, content in files:
         full_path = temp_dir / file_path
         full_path.write_text(content)
         structure[file_path] = full_path
-    
+
     return structure
 
 
 @pytest.fixture
 def performance_timer():
     """Timer fixture for performance testing."""
+
     class Timer:
         def __init__(self):
             self.start_time = None
             self.end_time = None
-        
+
         def start(self):
             self.start_time = time.perf_counter()
-        
+
         def stop(self):
             self.end_time = time.perf_counter()
-        
+
         @property
         def elapsed(self) -> float:
             if self.start_time is None or self.end_time is None:
                 raise ValueError("Timer not properly started/stopped")
             return self.end_time - self.start_time
-    
+
     return Timer()
 
 
 @pytest.fixture
 def mock_terminal_size(monkeypatch):
     """Mock terminal size for consistent UI testing."""
+
     def mock_get_terminal_size():
         return os.terminal_size((80, 24))
-    
+
     monkeypatch.setattr(os, "get_terminal_size", mock_get_terminal_size)
 
 

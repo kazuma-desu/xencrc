@@ -489,9 +489,3 @@ MIT License - see LICENSE file for details.
 - **Issues**: [GitHub Issues](https://github.com/xencrc/xencrc/issues)
 - **Documentation**: This README and `--help` commands
 - **Contributing**: See Contributing section above
-
-## Related Projects
-
-- **SFV Tools**: Traditional SFV utilities
-- **HashCheck**: Windows shell extension for file verification
-- **RapidCRC**: Windows CRC verification tool

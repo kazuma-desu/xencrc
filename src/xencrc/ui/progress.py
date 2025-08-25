@@ -20,6 +20,11 @@ from rich.console import Console
 
 T = TypeVar('T')
 
+PROGRESS_DESC_COLUMN = "[progress.description]{task.description}"
+DEFAULT_FILES_DESC = "Processing files"
+DEFAULT_PROCESS_DESC = "Processing"
+DEFAULT_CRC_DESC = "Calculating CRC32"
+
 
 class ProgressManager:
     """Manager for progress indication during XenCRC operations."""
@@ -34,18 +39,15 @@ class ProgressManager:
         self._progress: Optional[Progress] = None
         self._current_task: Optional[TaskID] = None
     
-    def create_file_progress(self, description: str = "Processing files") -> Progress:
+    def create_file_progress(self, _description: str = DEFAULT_FILES_DESC) -> Progress:
         """Create progress bar for multi-file operations.
         
-        Args:
-            description: Description text for the progress bar
-            
         Returns:
             Progress instance configured for file operations
         """
         return Progress(
             SpinnerColumn(),
-            TextColumn("[progress.description]{task.description}"),
+            TextColumn(PROGRESS_DESC_COLUMN),
             BarColumn(),
             MofNCompleteColumn(),
             TextColumn("•"),
@@ -55,18 +57,15 @@ class ProgressManager:
             console=self.console
         )
     
-    def create_crc_progress(self, description: str = "Calculating CRC32") -> Progress:
+    def create_crc_progress(self, _description: str = DEFAULT_CRC_DESC) -> Progress:
         """Create progress bar for CRC32 calculation operations.
         
-        Args:
-            description: Description text for the progress bar
-            
         Returns:
             Progress instance configured for CRC32 operations
         """
         return Progress(
             SpinnerColumn(),
-            TextColumn("[progress.description]{task.description}"),
+            TextColumn(PROGRESS_DESC_COLUMN),
             BarColumn(),
             TextColumn("[progress.percentage]{task.percentage:>3.0f}%"),
             TextColumn("•"),
@@ -74,18 +73,15 @@ class ProgressManager:
             console=self.console
         )
     
-    def create_simple_spinner(self, description: str = "Processing") -> Progress:
+    def create_simple_spinner(self, _description: str = DEFAULT_PROCESS_DESC) -> Progress:
         """Create simple spinner for indeterminate operations.
         
-        Args:
-            description: Description text for the spinner
-            
         Returns:
             Progress instance with spinner only
         """
         return Progress(
             SpinnerColumn(),
-            TextColumn("[progress.description]{task.description}"),
+            TextColumn(PROGRESS_DESC_COLUMN),
             TextColumn("•"),
             TimeElapsedColumn(),
             console=self.console
@@ -95,7 +91,7 @@ class ProgressManager:
         self, 
         files: Iterator[T], 
         total: Optional[int] = None,
-        description: str = "Processing files"
+        description: str = DEFAULT_FILES_DESC,
     ) -> Iterator[T]:
         """Track progress of file processing operations.
         
@@ -107,7 +103,7 @@ class ProgressManager:
         Yields:
             Files from the iterator with progress tracking
         """
-        with self.create_file_progress(description) as progress:
+        with self.create_file_progress() as progress:
             task_id = progress.add_task(description, total=total)
             
             for file_item in files:
@@ -119,7 +115,7 @@ class ProgressManager:
         file_path: Path,
         chunk_processor: Callable[[bytes], Any],
         chunk_size: int = 65536,
-        description: Optional[str] = None
+        description: Optional[str] = None,
     ) -> Any:
         """Track progress of CRC32 calculation for a single file.
         
@@ -133,19 +129,19 @@ class ProgressManager:
             Result from chunk_processor
         """
         if description is None:
-            description = f"Calculating CRC32: {file_path.name}"
+            description = f"{DEFAULT_CRC_DESC}: {file_path.name}"
         
         try:
             file_size = file_path.stat().st_size
         except (OSError, IOError):
             # If we can't get file size, use simple spinner
-            with self.create_simple_spinner(description) as progress:
+            with self.create_simple_spinner() as progress:
                 progress.add_task(description)
                 with open(file_path, 'rb') as f:
                     return chunk_processor(f.read())
         
         # Use progress bar with known file size
-        with self.create_crc_progress(description) as progress:
+        with self.create_crc_progress() as progress:
             task_id = progress.add_task(description, total=file_size)
             
             result = None
@@ -161,9 +157,7 @@ class ProgressManager:
             return result
     
     def with_spinner(
-        self, 
-        operation: Callable[[], T], 
-        description: str = "Processing"
+        self, operation: Callable[[], T], description: str = DEFAULT_PROCESS_DESC
     ) -> T:
         """Execute operation with spinner indication.
         
@@ -174,7 +168,7 @@ class ProgressManager:
         Returns:
             Result from operation
         """
-        with self.create_simple_spinner(description) as progress:
+        with self.create_simple_spinner() as progress:
             progress.add_task(description)
             return operation()
     
@@ -215,7 +209,7 @@ class ProgressManager:
         """Execute batch operation sequentially with progress tracking."""
         results = []
         
-        with self.create_file_progress(description) as progress:
+        with self.create_file_progress() as progress:
             task_id = progress.add_task(description, total=len(items))
             
             for item in items:
@@ -241,7 +235,7 @@ class ProgressManager:
         results = [None] * len(items)  # Pre-allocate to maintain order
         progress_lock = Lock()
         
-        with self.create_file_progress(description) as progress:
+        with self.create_file_progress() as progress:
             task_id = progress.add_task(description, total=len(items))
             
             def process_item_with_progress(item_index_pair):
