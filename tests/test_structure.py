@@ -1,6 +1,5 @@
 """Test basic project structure and imports."""
 
-import pytest
 from pathlib import Path
 
 
